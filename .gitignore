@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Node.js
+node_modules/
+dist/
+coverage/
+
+# Logs
+*.log
+
+# Database and AI indexes
+*.db
+*.sqlite
+chroma_db/
+faiss_index/
+
+# Build files
+build/

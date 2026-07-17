@@ -1,0 +1,22 @@
+info:
+  name: Create Ticket
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/tickets"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Password reset email not received",
+        "description": "I requested a password reset but no email arrived."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
