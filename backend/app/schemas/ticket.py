@@ -12,6 +12,14 @@ TicketStatus = Literal[
 ]
 
 
+TicketPriority = Literal[
+    "low",
+    "medium",
+    "high",
+    "urgent",
+]
+
+
 class TicketCreate(BaseModel):
     title: str = Field(
         min_length=3,
@@ -33,13 +41,33 @@ class TicketStatusUpdate(BaseModel):
 
 
 class TicketResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
 
     id: int
     title: str
     description: str
+
     category: str | None
-    priority: str | None
-    status: str
+    category_confidence: float | None
+
+    priority: TicketPriority | None
+    priority_score: int | None
+
+    matched_keywords: list[str] | None
+    priority_reasons: list[str] | None
+    analyzed_at: datetime | None
+
+    status: TicketStatus
     created_at: datetime
     updated_at: datetime
+
+
+class TicketListResponse(BaseModel):
+    items: list[TicketResponse]
+
+    total: int
+    page: int
+    page_size: int
+    pages: int

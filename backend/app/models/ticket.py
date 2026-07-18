@@ -1,6 +1,15 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text, func, text
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Float,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -30,10 +39,35 @@ class Ticket(Base):
         index=True,
     )
 
+    category_confidence: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
     priority: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
         index=True,
+    )
+
+    priority_score: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
+    matched_keywords: Mapped[list[str] | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    priority_reasons: Mapped[list[str] | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    analyzed_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
     )
 
     status: Mapped[str] = mapped_column(
