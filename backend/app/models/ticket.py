@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text, func
+from sqlalchemy import DateTime, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -27,23 +27,28 @@ class Ticket(Base):
     category: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True,
+        index=True,
     )
 
     priority: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
+        index=True,
     )
 
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
         default="open",
+        server_default=text("'open'"),
+        index=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
         server_default=func.now(),
+        index=True,
     )
 
     updated_at: Mapped[datetime] = mapped_column(
