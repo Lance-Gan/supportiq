@@ -3,7 +3,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 TicketStatus = Literal[
     "open",
     "in_progress",
@@ -30,9 +29,7 @@ class TicketCreate(BaseModel):
     description: str = Field(
         min_length=10,
         max_length=5000,
-        examples=[
-            "I upgraded to the Pro plan but was charged twice."
-        ],
+        examples=["I upgraded to the Pro plan but was charged twice."],
     )
 
 

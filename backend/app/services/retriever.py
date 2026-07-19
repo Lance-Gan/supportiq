@@ -1,5 +1,5 @@
-from dataclasses import dataclass
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from sklearn.feature_extraction.text import (
     TfidfVectorizer,
@@ -39,9 +39,7 @@ def build_article_document(
 
 def retrieve_articles_tfidf(
     query: str,
-    articles: Sequence[
-        KnowledgeArticle
-    ],
+    articles: Sequence[KnowledgeArticle],
     top_k: int = 3,
     min_score: float = 0.01,
 ) -> list[RetrievalCandidate]:
@@ -54,14 +52,9 @@ def retrieve_articles_tfidf(
         return []
 
     if top_k < 1:
-        raise ValueError(
-            "top_k must be at least 1."
-        )
+        raise ValueError("top_k must be at least 1.")
 
-    documents = [
-        build_article_document(article)
-        for article in articles
-    ]
+    documents = [build_article_document(article) for article in articles]
 
     vectorizer = TfidfVectorizer(
         lowercase=True,
@@ -70,45 +63,28 @@ def retrieve_articles_tfidf(
         sublinear_tf=True,
     )
 
-    article_matrix = (
-        vectorizer.fit_transform(
-            documents
-        )
-    )
+    article_matrix = vectorizer.fit_transform(documents)
 
-    query_vector = vectorizer.transform(
-        [normalized_query]
-    )
+    query_vector = vectorizer.transform([normalized_query])
 
     similarities = cosine_similarity(
         query_vector,
         article_matrix,
     ).flatten()
 
-    ranked_indexes = (
-        similarities
-        .argsort()[::-1]
-    )
+    ranked_indexes = similarities.argsort()[::-1]
 
-    results: list[
-        RetrievalCandidate
-    ] = []
+    results: list[RetrievalCandidate] = []
 
     for article_index in ranked_indexes:
-        score = float(
-            similarities[article_index]
-        )
+        score = float(similarities[article_index])
 
         if score < min_score:
             continue
 
-        article = articles[
-            article_index
-        ]
+        article = articles[article_index]
 
-        rank_position = (
-            len(results) + 1
-        )
+        rank_position = len(results) + 1
 
         results.append(
             RetrievalCandidate(
@@ -120,9 +96,7 @@ def retrieve_articles_tfidf(
                     score,
                     4,
                 ),
-                rank_position=(
-                    rank_position
-                ),
+                rank_position=(rank_position),
             )
         )
 

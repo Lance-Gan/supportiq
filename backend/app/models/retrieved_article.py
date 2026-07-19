@@ -20,7 +20,6 @@ from sqlalchemy.orm import (
 
 from app.db.base import Base
 
-
 if TYPE_CHECKING:
     from app.models.knowledge_article import (
         KnowledgeArticle,
@@ -36,10 +35,7 @@ class RetrievedArticle(Base):
             "ticket_id",
             "article_id",
             "retrieval_method",
-            name=(
-                "uq_retrieved_articles_"
-                "ticket_article_method"
-            ),
+            name=("uq_retrieved_articles_ticket_article_method"),
         ),
     )
 
@@ -99,8 +95,6 @@ class RetrievedArticle(Base):
         back_populates="retrieved_articles",
     )
 
-    article: Mapped[
-        "KnowledgeArticle"
-    ] = relationship(
+    article: Mapped["KnowledgeArticle"] = relationship(
         back_populates="retrievals",
     )

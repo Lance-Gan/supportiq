@@ -17,7 +17,6 @@ from sqlalchemy.orm import (
 
 from app.db.base import Base
 
-
 if TYPE_CHECKING:
     from app.models.retrieved_article import (
         RetrievedArticle,
@@ -87,9 +86,7 @@ class KnowledgeArticle(Base):
         onupdate=func.now(),
     )
 
-    retrievals: Mapped[
-        list["RetrievedArticle"]
-    ] = relationship(
+    retrievals: Mapped[list["RetrievedArticle"]] = relationship(
         back_populates="article",
         passive_deletes=True,
     )

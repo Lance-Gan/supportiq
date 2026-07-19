@@ -6,9 +6,7 @@ from pydantic import (
 )
 
 
-class KnowledgeArticleListItem(
-    BaseModel
-):
+class KnowledgeArticleListItem(BaseModel):
     model_config = ConfigDict(
         from_attributes=True,
     )
@@ -24,18 +22,12 @@ class KnowledgeArticleListItem(
     updated_at: datetime
 
 
-class KnowledgeArticleResponse(
-    KnowledgeArticleListItem
-):
+class KnowledgeArticleResponse(KnowledgeArticleListItem):
     content: str
 
 
-class KnowledgeArticleListResponse(
-    BaseModel
-):
-    items: list[
-        KnowledgeArticleListItem
-    ]
+class KnowledgeArticleListResponse(BaseModel):
+    items: list[KnowledgeArticleListItem]
 
     total: int
     page: int
@@ -43,9 +35,7 @@ class KnowledgeArticleListResponse(
     pages: int
 
 
-class RetrievalResultResponse(
-    BaseModel
-):
+class RetrievalResultResponse(BaseModel):
     article_id: int
     title: str
     category: str
@@ -55,14 +45,10 @@ class RetrievalResultResponse(
     rank_position: int
 
 
-class TicketRetrievalResponse(
-    BaseModel
-):
+class TicketRetrievalResponse(BaseModel):
     ticket_id: int
     query: str
     retrieval_method: str
     result_count: int
 
-    results: list[
-        RetrievalResultResponse
-    ]
+    results: list[RetrievalResultResponse]

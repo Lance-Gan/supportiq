@@ -306,10 +306,7 @@ def contains_any(
     text: str,
     signals: tuple[str, ...],
 ) -> bool:
-    return any(
-        signal in text
-        for signal in signals
-    )
+    return any(signal in text for signal in signals)
 
 
 def detect_missing_information(
@@ -317,9 +314,7 @@ def detect_missing_information(
     description: str,
     category: str,
 ) -> MissingInformationResult:
-    text = (
-        f"{title}\n{description}"
-    ).lower()
+    text = (f"{title}\n{description}").lower()
 
     requirements = CATEGORY_REQUIREMENTS.get(
         category,
@@ -334,10 +329,7 @@ def detect_missing_information(
             signals=signals,
         )
 
-        if (
-            "email" in label.lower()
-            and EMAIL_PATTERN.search(text)
-        ):
+        if "email" in label.lower() and EMAIL_PATTERN.search(text):
             present = True
 
         if not present:
@@ -345,20 +337,14 @@ def detect_missing_information(
 
     total_requirements = len(requirements)
 
-    completed_requirements = (
-        total_requirements
-        - len(missing_items)
-    )
+    completed_requirements = total_requirements - len(missing_items)
 
     completeness_score = round(
-        completed_requirements
-        / total_requirements,
+        completed_requirements / total_requirements,
         2,
     )
 
     return MissingInformationResult(
         items=missing_items,
-        completeness_score=(
-            completeness_score
-        ),
+        completeness_score=(completeness_score),
     )

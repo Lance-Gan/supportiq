@@ -9,7 +9,6 @@ from app.models.ticket_analysis import (
     TicketAnalysis,
 )
 
-
 __all__ = [
     "KnowledgeArticle",
     "RetrievedArticle",

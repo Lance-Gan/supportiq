@@ -33,3 +33,16 @@ faiss_index/
 
 # Build files
 build/
+
+# Pytest and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Ruff
+.ruff_cache/
+
+# Test output
+test-results/

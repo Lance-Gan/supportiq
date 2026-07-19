@@ -26,7 +26,6 @@ from app.services.analyzer import (
     apply_analysis_to_ticket,
 )
 
-
 router = APIRouter(
     prefix="/tickets",
     tags=["Tickets"],
@@ -110,53 +109,35 @@ def list_tickets(
     conditions = []
 
     if ticket_status is not None:
-        conditions.append(
-            Ticket.status == ticket_status
-        )
+        conditions.append(Ticket.status == ticket_status)
 
     if category is not None:
-        conditions.append(
-            Ticket.category == category
-        )
+        conditions.append(Ticket.category == category)
 
     if priority is not None:
-        conditions.append(
-            Ticket.priority == priority
-        )
+        conditions.append(Ticket.priority == priority)
 
     if search is not None:
         normalized_search = search.strip()
 
         if normalized_search:
-            search_pattern = (
-                f"%{normalized_search}%"
-            )
+            search_pattern = f"%{normalized_search}%"
 
             conditions.append(
                 or_(
-                    Ticket.title.ilike(
-                        search_pattern
-                    ),
-                    Ticket.description.ilike(
-                        search_pattern
-                    ),
+                    Ticket.title.ilike(search_pattern),
+                    Ticket.description.ilike(search_pattern),
                 )
             )
 
-    count_statement = select(
-        func.count(Ticket.id)
-    )
+    count_statement = select(func.count(Ticket.id))
 
     ticket_statement = select(Ticket)
 
     if conditions:
-        count_statement = (
-            count_statement.where(*conditions)
-        )
+        count_statement = count_statement.where(*conditions)
 
-        ticket_statement = (
-            ticket_statement.where(*conditions)
-        )
+        ticket_statement = ticket_statement.where(*conditions)
 
     sort_columns = {
         "id": Ticket.id,
@@ -174,8 +155,7 @@ def list_tickets(
     offset = (page - 1) * page_size
 
     ticket_statement = (
-        ticket_statement
-        .order_by(
+        ticket_statement.order_by(
             sort_expression,
             Ticket.id.desc(),
         )
@@ -183,21 +163,11 @@ def list_tickets(
         .limit(page_size)
     )
 
-    total = db.scalar(
-        count_statement
-    ) or 0
+    total = db.scalar(count_statement) or 0
 
-    tickets = list(
-        db.scalars(
-            ticket_statement
-        ).all()
-    )
+    tickets = list(db.scalars(ticket_statement).all())
 
-    pages = (
-        ceil(total / page_size)
-        if total > 0
-        else 0
-    )
+    pages = ceil(total / page_size) if total > 0 else 0
 
     return TicketListResponse(
         items=tickets,
@@ -223,9 +193,7 @@ def get_ticket(
 
     if ticket is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
             detail="Ticket not found",
         )
 
@@ -247,9 +215,7 @@ def analyze_ticket(
 
     if ticket is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
             detail="Ticket not found",
         )
 
@@ -285,9 +251,7 @@ def update_ticket_status(
 
     if ticket is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
             detail="Ticket not found",
         )
 
@@ -314,9 +278,7 @@ def delete_ticket(
 
     if ticket is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
             detail="Ticket not found",
         )
 

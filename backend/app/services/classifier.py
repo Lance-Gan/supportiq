@@ -80,21 +80,12 @@ def classify_ticket(
 ) -> ClassificationResult:
     text = f"{title} {description}".lower()
 
-    category_results: list[
-        tuple[str, int, list[str]]
-    ] = []
+    category_results: list[tuple[str, int, list[str]]] = []
 
     for category, keywords in CATEGORY_KEYWORDS.items():
-        matched_keywords = [
-            keyword
-            for keyword in keywords
-            if keyword in text
-        ]
+        matched_keywords = [keyword for keyword in keywords if keyword in text]
 
-        score = sum(
-            2 if " " in keyword else 1
-            for keyword in matched_keywords
-        )
+        score = sum(2 if " " in keyword else 1 for keyword in matched_keywords)
 
         category_results.append(
             (
@@ -109,9 +100,7 @@ def classify_ticket(
         reverse=True,
     )
 
-    best_category, best_score, best_matches = (
-        category_results[0]
-    )
+    best_category, best_score, best_matches = category_results[0]
 
     if best_score == 0:
         return ClassificationResult(
@@ -120,18 +109,12 @@ def classify_ticket(
             matched_keywords=[],
         )
 
-    second_score = (
-        category_results[1][1]
-        if len(category_results) > 1
-        else 0
-    )
+    second_score = category_results[1][1] if len(category_results) > 1 else 0
 
     score_margin = best_score - second_score
 
     confidence = min(
-        0.55
-        + best_score * 0.07
-        + max(score_margin, 0) * 0.03,
+        0.55 + best_score * 0.07 + max(score_margin, 0) * 0.03,
         0.95,
     )
 
