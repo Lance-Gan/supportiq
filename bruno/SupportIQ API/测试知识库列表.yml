@@ -1,0 +1,15 @@
+info:
+  name: 测试知识库列表
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{baseUrl}}/knowledge/articles"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
