@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 
+from app.api.routes.analysis import (
+    router as analysis_router,
+)
 from app.api.routes.health import (
     router as health_router,
 )
@@ -21,7 +24,7 @@ app = FastAPI(
         "AI Support Ticket "
         "Intelligence Platform API"
     ),
-    version="0.3.0",
+    version="0.4.0",
     debug=settings.app_debug,
 )
 
@@ -42,6 +45,10 @@ app.include_router(
     retrieval_router
 )
 
+app.include_router(
+    analysis_router
+)
+
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -50,5 +57,5 @@ def root() -> dict[str, str]:
             "Welcome to SupportIQ"
         ),
         "docs": "/docs",
-        "version": "0.3.0",
+        "version": "0.4.0",
     }

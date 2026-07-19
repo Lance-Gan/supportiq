@@ -24,6 +24,9 @@ if TYPE_CHECKING:
     from app.models.retrieved_article import (
         RetrievedArticle,
     )
+    from app.models.ticket_analysis import (
+        TicketAnalysis,
+    )
 
 
 class Ticket(Base):
@@ -119,4 +122,13 @@ class Ticket(Base):
         back_populates="ticket",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+
+    analysis: Mapped[
+        "TicketAnalysis | None"
+    ] = relationship(
+        back_populates="ticket",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        uselist=False,
     )

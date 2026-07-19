@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from math import ceil
 from typing import Annotated, Literal
 
@@ -23,8 +22,8 @@ from app.schemas.ticket import (
     TicketStatusUpdate,
 )
 from app.services.analyzer import (
-    TicketAnalysisResult,
     analyze_ticket_text,
+    apply_analysis_to_ticket,
 )
 
 
@@ -32,35 +31,6 @@ router = APIRouter(
     prefix="/tickets",
     tags=["Tickets"],
 )
-
-
-def apply_analysis(
-    ticket: Ticket,
-    analysis: TicketAnalysisResult,
-) -> None:
-    ticket.category = analysis.category
-    ticket.category_confidence = (
-        analysis.category_confidence
-    )
-
-    ticket.priority = analysis.priority
-    ticket.priority_score = (
-        analysis.priority_score
-    )
-
-    ticket.matched_keywords = (
-        analysis.matched_keywords
-    )
-
-    ticket.priority_reasons = (
-        analysis.priority_reasons
-    )
-
-    ticket.analyzed_at = datetime.now(
-        UTC,
-    ).replace(
-        tzinfo=None,
-    )
 
 
 @router.post(
@@ -82,7 +52,7 @@ def create_ticket(
         description=ticket_data.description,
     )
 
-    apply_analysis(
+    apply_analysis_to_ticket(
         ticket=ticket,
         analysis=analysis,
     )
@@ -288,7 +258,7 @@ def analyze_ticket(
         description=ticket.description,
     )
 
-    apply_analysis(
+    apply_analysis_to_ticket(
         ticket=ticket,
         analysis=analysis,
     )
