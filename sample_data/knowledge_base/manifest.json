@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "password-reset-email",
+    "title": "Password Reset and Missing Email",
+    "summary": "Steps for resetting a password and troubleshooting missing reset emails.",
+    "category": "Account",
+    "source_file": "password_reset.md",
+    "is_active": true
+  },
+  {
+    "slug": "duplicate-charge-policy",
+    "title": "Duplicate Charge Policy",
+    "summary": "How to investigate duplicate card charges and pending authorizations.",
+    "category": "Billing",
+    "source_file": "duplicate_charge.md",
+    "is_active": true
+  },
+  {
+    "slug": "refund-policy",
+    "title": "Refund Policy",
+    "summary": "Refund eligibility, processing times and required payment information.",
+    "category": "Billing",
+    "source_file": "refund_policy.md",
+    "is_active": true
+  },
+  {
+    "slug": "cancel-subscription",
+    "title": "Cancel or Change a Subscription",
+    "summary": "Instructions for cancelling, upgrading or downgrading a subscription.",
+    "category": "Subscription",
+    "source_file": "cancel_subscription.md",
+    "is_active": true
+  },
+  {
+    "slug": "email-delivery-issues",
+    "title": "Email Delivery Troubleshooting",
+    "summary": "Troubleshooting verification, notification and password reset emails.",
+    "category": "Account",
+    "source_file": "email_delivery_issues.md",
+    "is_active": true
+  },
+  {
+    "slug": "account-security",
+    "title": "Account Security and Suspicious Login",
+    "summary": "Actions to take after suspicious login or unauthorized account access.",
+    "category": "Security",
+    "source_file": "account_security.md",
+    "is_active": true
+  },
+  {
+    "slug": "data-export",
+    "title": "Exporting Notes and Account Data",
+    "summary": "Instructions and troubleshooting for exporting notes and account data.",
+    "category": "Technical Issue",
+    "source_file": "data_export.md",
+    "is_active": true
+  },
+  {
+    "slug": "app-crash-troubleshooting",
+    "title": "Application Crash Troubleshooting",
+    "summary": "Steps for diagnosing application crashes, freezes and upload failures.",
+    "category": "Bug Report",
+    "source_file": "app_crash_troubleshooting.md",
+    "is_active": true
+  }
+]
