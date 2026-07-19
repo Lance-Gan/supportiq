@@ -6,7 +6,11 @@ from sqlalchemy import pool
 from app.core.config import settings
 from app.db.base import Base
 from app.db.session import engine
-from app.models import Ticket  # noqa: F401
+from app.models import (  # noqa: F401
+    KnowledgeArticle,
+    RetrievedArticle,
+    Ticket,
+)
 
 
 config = context.config

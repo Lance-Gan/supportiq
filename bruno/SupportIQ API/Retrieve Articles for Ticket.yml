@@ -1,0 +1,15 @@
+info:
+  name: Retrieve Articles for Ticket
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/tickets/2/retrieve"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
