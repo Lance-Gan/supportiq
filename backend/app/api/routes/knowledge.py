@@ -24,7 +24,6 @@ from app.schemas.knowledge import (
     KnowledgeArticleResponse,
 )
 
-
 router = APIRouter(
     prefix="/knowledge/articles",
     tags=["Knowledge Base"],
@@ -33,9 +32,7 @@ router = APIRouter(
 
 @router.get(
     "",
-    response_model=(
-        KnowledgeArticleListResponse
-    ),
+    response_model=(KnowledgeArticleListResponse),
 )
 def list_knowledge_articles(
     db: Session = Depends(get_db),
@@ -69,89 +66,47 @@ def list_knowledge_articles(
     conditions = []
 
     if active_only:
-        conditions.append(
-            KnowledgeArticle.is_active.is_(
-                True
-            )
-        )
+        conditions.append(KnowledgeArticle.is_active.is_(True))
 
     if category is not None:
-        conditions.append(
-            KnowledgeArticle.category
-            == category
-        )
+        conditions.append(KnowledgeArticle.category == category)
 
     if search is not None:
         normalized_search = search.strip()
 
         if normalized_search:
-            pattern = (
-                f"%{normalized_search}%"
-            )
+            pattern = f"%{normalized_search}%"
 
             conditions.append(
                 or_(
-                    KnowledgeArticle.title.ilike(
-                        pattern
-                    ),
-                    KnowledgeArticle.summary.ilike(
-                        pattern
-                    ),
-                    KnowledgeArticle.content.ilike(
-                        pattern
-                    ),
+                    KnowledgeArticle.title.ilike(pattern),
+                    KnowledgeArticle.summary.ilike(pattern),
+                    KnowledgeArticle.content.ilike(pattern),
                 )
             )
 
-    count_statement = select(
-        func.count(
-            KnowledgeArticle.id
-        )
-    )
+    count_statement = select(func.count(KnowledgeArticle.id))
 
-    article_statement = select(
-        KnowledgeArticle
-    )
+    article_statement = select(KnowledgeArticle)
 
     if conditions:
-        count_statement = (
-            count_statement.where(
-                *conditions
-            )
-        )
+        count_statement = count_statement.where(*conditions)
 
-        article_statement = (
-            article_statement.where(
-                *conditions
-            )
-        )
+        article_statement = article_statement.where(*conditions)
 
     offset = (page - 1) * page_size
 
     article_statement = (
-        article_statement
-        .order_by(
-            KnowledgeArticle.title.asc()
-        )
+        article_statement.order_by(KnowledgeArticle.title.asc())
         .offset(offset)
         .limit(page_size)
     )
 
-    total = db.scalar(
-        count_statement
-    ) or 0
+    total = db.scalar(count_statement) or 0
 
-    articles = list(
-        db.scalars(
-            article_statement
-        ).all()
-    )
+    articles = list(db.scalars(article_statement).all())
 
-    pages = (
-        ceil(total / page_size)
-        if total > 0
-        else 0
-    )
+    pages = ceil(total / page_size) if total > 0 else 0
 
     return KnowledgeArticleListResponse(
         items=articles,
@@ -164,9 +119,7 @@ def list_knowledge_articles(
 
 @router.get(
     "/{article_id}",
-    response_model=(
-        KnowledgeArticleResponse
-    ),
+    response_model=(KnowledgeArticleResponse),
 )
 def get_knowledge_article(
     article_id: int,
@@ -179,13 +132,8 @@ def get_knowledge_article(
 
     if article is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
-            detail=(
-                "Knowledge article "
-                "not found"
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
+            detail=("Knowledge article not found"),
         )
 
     return article

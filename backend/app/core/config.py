@@ -1,34 +1,53 @@
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import quote_plus
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE = PROJECT_ROOT / ".env"
 
 
 class Settings(BaseSettings):
     app_name: str = "SupportIQ API"
     app_env: str = "development"
-    app_debug: bool = True
+    app_debug: bool = False
 
     mysql_host: str = "127.0.0.1"
     mysql_port: int = 3306
+
     mysql_database: str
+    mysql_test_database: str = "supportiq_test"
+
     mysql_user: str
     mysql_password: str
 
     model_config = SettingsConfigDict(
-        env_file="../.env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
     @property
+    def active_mysql_database(self) -> str:
+        if self.app_env.lower() == "test":
+            return self.mysql_test_database
+
+        return self.mysql_database
+
+    @property
     def database_url(self) -> str:
+        encoded_user = quote_plus(self.mysql_user)
+
         encoded_password = quote_plus(self.mysql_password)
 
         return (
-            f"mysql+pymysql://{self.mysql_user}:"
-            f"{encoded_password}@{self.mysql_host}:"
-            f"{self.mysql_port}/{self.mysql_database}"
+            f"mysql+pymysql://"
+            f"{encoded_user}:"
+            f"{encoded_password}@"
+            f"{self.mysql_host}:"
+            f"{self.mysql_port}/"
+            f"{self.active_mysql_database}"
             "?charset=utf8mb4"
         )
 

@@ -7,9 +7,7 @@ from app.schemas.knowledge import (
 )
 
 
-class FullAnalysisResponse(
-    BaseModel
-):
+class FullAnalysisResponse(BaseModel):
     ticket_id: int
     title: str
 
@@ -25,9 +23,7 @@ class FullAnalysisResponse(
     retrieval_method: str
     retrieved_article_count: int
 
-    related_articles: list[
-        RetrievalResultResponse
-    ]
+    related_articles: list[RetrievalResultResponse]
 
     suggested_reply: str
 

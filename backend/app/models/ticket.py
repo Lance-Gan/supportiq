@@ -19,7 +19,6 @@ from sqlalchemy.orm import (
 
 from app.db.base import Base
 
-
 if TYPE_CHECKING:
     from app.models.retrieved_article import (
         RetrievedArticle,
@@ -53,9 +52,7 @@ class Ticket(Base):
         index=True,
     )
 
-    category_confidence: Mapped[
-        float | None
-    ] = mapped_column(
+    category_confidence: Mapped[float | None] = mapped_column(
         Float,
         nullable=True,
     )
@@ -66,30 +63,22 @@ class Ticket(Base):
         index=True,
     )
 
-    priority_score: Mapped[
-        int | None
-    ] = mapped_column(
+    priority_score: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,
     )
 
-    matched_keywords: Mapped[
-        list[str] | None
-    ] = mapped_column(
+    matched_keywords: Mapped[list[str] | None] = mapped_column(
         JSON,
         nullable=True,
     )
 
-    priority_reasons: Mapped[
-        list[str] | None
-    ] = mapped_column(
+    priority_reasons: Mapped[list[str] | None] = mapped_column(
         JSON,
         nullable=True,
     )
 
-    analyzed_at: Mapped[
-        datetime | None
-    ] = mapped_column(
+    analyzed_at: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
     )
@@ -116,17 +105,13 @@ class Ticket(Base):
         onupdate=func.now(),
     )
 
-    retrieved_articles: Mapped[
-        list["RetrievedArticle"]
-    ] = relationship(
+    retrieved_articles: Mapped[list["RetrievedArticle"]] = relationship(
         back_populates="ticket",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
 
-    analysis: Mapped[
-        "TicketAnalysis | None"
-    ] = relationship(
+    analysis: Mapped["TicketAnalysis | None"] = relationship(
         back_populates="ticket",
         cascade="all, delete-orphan",
         passive_deletes=True,

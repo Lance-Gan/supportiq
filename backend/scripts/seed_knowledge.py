@@ -13,21 +13,11 @@ from app.models.retrieved_article import (
     RetrievedArticle,
 )
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-PROJECT_ROOT = Path(
-    __file__
-).resolve().parents[2]
+KNOWLEDGE_BASE_DIRECTORY = PROJECT_ROOT / "sample_data" / "knowledge_base"
 
-KNOWLEDGE_BASE_DIRECTORY = (
-    PROJECT_ROOT
-    / "sample_data"
-    / "knowledge_base"
-)
-
-MANIFEST_PATH = (
-    KNOWLEDGE_BASE_DIRECTORY
-    / "manifest.json"
-)
+MANIFEST_PATH = KNOWLEDGE_BASE_DIRECTORY / "manifest.json"
 
 
 def load_manifest() -> list[dict[str, Any]]:
@@ -38,9 +28,7 @@ def load_manifest() -> list[dict[str, Any]]:
     data = json.loads(raw_content)
 
     if not isinstance(data, list):
-        raise ValueError(
-            "Knowledge manifest must be a list."
-        )
+        raise ValueError("Knowledge manifest must be a list.")
 
     return data
 
@@ -48,26 +36,17 @@ def load_manifest() -> list[dict[str, Any]]:
 def read_article_content(
     source_file: str,
 ) -> str:
-    article_path = (
-        KNOWLEDGE_BASE_DIRECTORY
-        / source_file
-    )
+    article_path = KNOWLEDGE_BASE_DIRECTORY / source_file
 
     if not article_path.exists():
-        raise FileNotFoundError(
-            f"Article file not found: "
-            f"{article_path}"
-        )
+        raise FileNotFoundError(f"Article file not found: {article_path}")
 
     content = article_path.read_text(
         encoding="utf-8",
     ).strip()
 
     if not content:
-        raise ValueError(
-            f"Article file is empty: "
-            f"{source_file}"
-        )
+        raise ValueError(f"Article file is empty: {source_file}")
 
     return content
 
@@ -79,20 +58,13 @@ def seed_knowledge_base(
 
     try:
         if clear_existing:
-            db.execute(
-                delete(RetrievedArticle)
-            )
+            db.execute(delete(RetrievedArticle))
 
-            db.execute(
-                delete(KnowledgeArticle)
-            )
+            db.execute(delete(KnowledgeArticle))
 
             db.commit()
 
-            print(
-                "Existing knowledge articles "
-                "and retrieval records deleted."
-            )
+            print("Existing knowledge articles and retrieval records deleted.")
 
         manifest = load_manifest()
 
@@ -100,20 +72,13 @@ def seed_knowledge_base(
         updated_count = 0
 
         for item in manifest:
-            content = read_article_content(
-                item["source_file"]
+            content = read_article_content(item["source_file"])
+
+            statement = select(KnowledgeArticle).where(
+                KnowledgeArticle.slug == item["slug"]
             )
 
-            statement = select(
-                KnowledgeArticle
-            ).where(
-                KnowledgeArticle.slug
-                == item["slug"]
-            )
-
-            existing_article = db.scalar(
-                statement
-            )
+            existing_article = db.scalar(statement)
 
             if existing_article is None:
                 article = KnowledgeArticle(
@@ -122,9 +87,7 @@ def seed_knowledge_base(
                     summary=item["summary"],
                     content=content,
                     category=item["category"],
-                    source_file=(
-                        item["source_file"]
-                    ),
+                    source_file=(item["source_file"]),
                     is_active=item.get(
                         "is_active",
                         True,
@@ -135,46 +98,28 @@ def seed_knowledge_base(
                 inserted_count += 1
 
             else:
-                existing_article.title = (
-                    item["title"]
-                )
+                existing_article.title = item["title"]
 
-                existing_article.summary = (
-                    item["summary"]
-                )
+                existing_article.summary = item["summary"]
 
-                existing_article.content = (
-                    content
-                )
+                existing_article.content = content
 
-                existing_article.category = (
-                    item["category"]
-                )
+                existing_article.category = item["category"]
 
-                existing_article.source_file = (
-                    item["source_file"]
-                )
+                existing_article.source_file = item["source_file"]
 
-                existing_article.is_active = (
-                    item.get(
-                        "is_active",
-                        True,
-                    )
+                existing_article.is_active = item.get(
+                    "is_active",
+                    True,
                 )
 
                 updated_count += 1
 
         db.commit()
 
-        print(
-            f"Inserted {inserted_count} "
-            f"knowledge articles."
-        )
+        print(f"Inserted {inserted_count} knowledge articles.")
 
-        print(
-            f"Updated {updated_count} "
-            f"knowledge articles."
-        )
+        print(f"Updated {updated_count} knowledge articles.")
 
     except Exception:
         db.rollback()
@@ -186,19 +131,13 @@ def seed_knowledge_base(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=(
-            "Import SupportIQ knowledge "
-            "base articles."
-        )
+        description=("Import SupportIQ knowledge base articles.")
     )
 
     parser.add_argument(
         "--clear",
         action="store_true",
-        help=(
-            "Delete existing knowledge "
-            "articles before importing."
-        ),
+        help=("Delete existing knowledge articles before importing."),
     )
 
     arguments = parser.parse_args()

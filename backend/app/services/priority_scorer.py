@@ -62,23 +62,17 @@ def score_priority(
     for signal, points in URGENT_SIGNALS.items():
         if signal in text:
             score += points
-            reasons.append(
-                f"Urgent signal '{signal}': +{points}"
-            )
+            reasons.append(f"Urgent signal '{signal}': +{points}")
 
     for signal, points in HIGH_SIGNALS.items():
         if signal in text:
             score += points
-            reasons.append(
-                f"High-impact signal '{signal}': +{points}"
-            )
+            reasons.append(f"High-impact signal '{signal}': +{points}")
 
     for signal, points in LOW_SIGNALS.items():
         if signal in text:
             score += points
-            reasons.append(
-                f"Low-impact signal '{signal}': {points}"
-            )
+            reasons.append(f"Low-impact signal '{signal}': {points}")
 
     category_bonus = CATEGORY_BONUSES.get(
         category,
@@ -87,10 +81,7 @@ def score_priority(
 
     if category_bonus:
         score += category_bonus
-        reasons.append(
-            f"Category risk '{category}': "
-            f"+{category_bonus}"
-        )
+        reasons.append(f"Category risk '{category}': +{category_bonus}")
 
     score = max(
         0,
@@ -107,9 +98,7 @@ def score_priority(
         priority = "low"
 
     if not reasons:
-        reasons.append(
-            "No high-risk or low-risk signals found"
-        )
+        reasons.append("No high-risk or low-risk signals found")
 
     return PriorityResult(
         priority=priority,

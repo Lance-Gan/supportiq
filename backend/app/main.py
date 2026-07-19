@@ -16,46 +16,47 @@ from app.api.routes.tickets import (
     router as tickets_router,
 )
 from app.core.config import settings
+from app.core.error_handlers import (
+    register_exception_handlers,
+)
+from app.core.logging import (
+    configure_logging,
+)
+from app.middleware.request_logging import (
+    request_logging_middleware,
+)
+
+configure_logging(debug=settings.app_debug)
 
 
 app = FastAPI(
     title=settings.app_name,
-    description=(
-        "AI Support Ticket "
-        "Intelligence Platform API"
-    ),
-    version="0.4.0",
+    description=("AI Support Ticket Intelligence Platform API"),
+    version="0.5.0",
     debug=settings.app_debug,
 )
 
 
-app.include_router(
-    health_router
-)
+app.middleware("http")(request_logging_middleware)
 
-app.include_router(
-    tickets_router
-)
+register_exception_handlers(app)
 
-app.include_router(
-    knowledge_router
-)
 
-app.include_router(
-    retrieval_router
-)
+app.include_router(health_router)
 
-app.include_router(
-    analysis_router
-)
+app.include_router(tickets_router)
+
+app.include_router(knowledge_router)
+
+app.include_router(retrieval_router)
+
+app.include_router(analysis_router)
 
 
 @app.get("/")
 def root() -> dict[str, str]:
     return {
-        "message": (
-            "Welcome to SupportIQ"
-        ),
+        "message": ("Welcome to SupportIQ"),
         "docs": "/docs",
-        "version": "0.4.0",
+        "version": "0.5.0",
     }

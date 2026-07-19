@@ -5,25 +5,15 @@ from app.models.knowledge_article import (
     KnowledgeArticle,
 )
 
+NUMBERED_STEP_PATTERN = re.compile(r"^\s*\d+\.\s+(.+)$")
 
-NUMBERED_STEP_PATTERN = re.compile(
-    r"^\s*\d+\.\s+(.+)$"
-)
-
-BULLET_PATTERN = re.compile(
-    r"^\s*[-*]\s+(.+)$"
-)
+BULLET_PATTERN = re.compile(r"^\s*[-*]\s+(.+)$")
 
 
 def clean_markdown_text(
     value: str,
 ) -> str:
-    return (
-        value
-        .replace("**", "")
-        .replace("`", "")
-        .strip()
-    )
+    return value.replace("**", "").replace("`", "").strip()
 
 
 def extract_action_steps(
@@ -33,15 +23,9 @@ def extract_action_steps(
     steps: list[str] = []
 
     for line in content.splitlines():
-        numbered_match = (
-            NUMBERED_STEP_PATTERN.match(
-                line
-            )
-        )
+        numbered_match = NUMBERED_STEP_PATTERN.match(line)
 
-        bullet_match = BULLET_PATTERN.match(
-            line
-        )
+        bullet_match = BULLET_PATTERN.match(line)
 
         if numbered_match:
             step = numbered_match.group(1)
@@ -50,14 +34,9 @@ def extract_action_steps(
         else:
             continue
 
-        cleaned_step = clean_markdown_text(
-            step
-        )
+        cleaned_step = clean_markdown_text(step)
 
-        if (
-            cleaned_step
-            and cleaned_step not in steps
-        ):
+        if cleaned_step and cleaned_step not in steps:
             steps.append(cleaned_step)
 
         if len(steps) >= maximum_steps:
@@ -69,9 +48,7 @@ def extract_action_steps(
 def generate_suggested_reply(
     category: str,
     priority: str,
-    articles: Sequence[
-        KnowledgeArticle
-    ],
+    articles: Sequence[KnowledgeArticle],
     missing_information: list[str],
 ) -> str:
     reply_lines = [
@@ -87,9 +64,7 @@ def generate_suggested_reply(
     action_steps: list[str] = []
 
     for article in articles:
-        remaining_slots = (
-            4 - len(action_steps)
-        )
+        remaining_slots = 4 - len(action_steps)
 
         if remaining_slots <= 0:
             break
@@ -107,11 +82,7 @@ def generate_suggested_reply(
         reply_lines.extend(
             [
                 "",
-                (
-                    "Based on our knowledge "
-                    "base, please try the "
-                    "following:"
-                ),
+                ("Based on our knowledge base, please try the following:"),
             ]
         )
 
@@ -119,35 +90,24 @@ def generate_suggested_reply(
             action_steps,
             start=1,
         ):
-            reply_lines.append(
-                f"{index}. {step}"
-            )
+            reply_lines.append(f"{index}. {step}")
 
     elif articles:
         reply_lines.extend(
             [
                 "",
-                (
-                    "The following knowledge "
-                    "base guidance may help:"
-                ),
+                ("The following knowledge base guidance may help:"),
             ]
         )
 
         for article in articles[:3]:
-            reply_lines.append(
-                f"- {article.summary}"
-            )
+            reply_lines.append(f"- {article.summary}")
 
     else:
         reply_lines.extend(
             [
                 "",
-                (
-                    "We could not find a "
-                    "sufficiently relevant "
-                    "knowledge base article."
-                ),
+                ("We could not find a sufficiently relevant knowledge base article."),
             ]
         )
 
@@ -155,17 +115,12 @@ def generate_suggested_reply(
         reply_lines.extend(
             [
                 "",
-                (
-                    "To help us investigate "
-                    "further, please provide:"
-                ),
+                ("To help us investigate further, please provide:"),
             ]
         )
 
         for item in missing_information:
-            reply_lines.append(
-                f"- {item}"
-            )
+            reply_lines.append(f"- {item}")
 
     if articles:
         reply_lines.extend(
@@ -176,18 +131,12 @@ def generate_suggested_reply(
         )
 
         for article in articles[:3]:
-            reply_lines.append(
-                f"- {article.title}"
-            )
+            reply_lines.append(f"- {article.title}")
 
     reply_lines.extend(
         [
             "",
-            (
-                "Please let us know if the "
-                "issue continues after trying "
-                "these steps."
-            ),
+            ("Please let us know if the issue continues after trying these steps."),
             "",
             "Best regards,",
             "CloudNote Support",

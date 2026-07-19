@@ -20,7 +20,6 @@ from sqlalchemy.orm import (
 
 from app.db.base import Base
 
-
 if TYPE_CHECKING:
     from app.models.ticket import Ticket
 
@@ -63,9 +62,7 @@ class TicketAnalysis(Base):
         nullable=False,
     )
 
-    missing_information: Mapped[
-        list[str]
-    ] = mapped_column(
+    missing_information: Mapped[list[str]] = mapped_column(
         JSON,
         nullable=False,
     )
@@ -98,9 +95,7 @@ class TicketAnalysis(Base):
         String(50),
         nullable=False,
         default="rules-tfidf-v1",
-        server_default=text(
-            "'rules-tfidf-v1'"
-        ),
+        server_default=text("'rules-tfidf-v1'"),
     )
 
     analyzed_at: Mapped[datetime] = mapped_column(
