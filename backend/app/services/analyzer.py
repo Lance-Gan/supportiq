@@ -1,7 +1,13 @@
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
-from app.services.classifier import classify_ticket
-from app.services.priority_scorer import score_priority
+from app.models.ticket import Ticket
+from app.services.classifier import (
+    classify_ticket,
+)
+from app.services.priority_scorer import (
+    score_priority,
+)
 
 
 @dataclass(frozen=True)
@@ -41,4 +47,33 @@ def analyze_ticket_text(
         priority=priority.priority,
         priority_score=priority.score,
         priority_reasons=priority.reasons,
+    )
+
+
+def apply_analysis_to_ticket(
+    ticket: Ticket,
+    analysis: TicketAnalysisResult,
+) -> None:
+    ticket.category = analysis.category
+    ticket.category_confidence = (
+        analysis.category_confidence
+    )
+
+    ticket.priority = analysis.priority
+    ticket.priority_score = (
+        analysis.priority_score
+    )
+
+    ticket.matched_keywords = (
+        analysis.matched_keywords
+    )
+
+    ticket.priority_reasons = (
+        analysis.priority_reasons
+    )
+
+    ticket.analyzed_at = datetime.now(
+        UTC
+    ).replace(
+        tzinfo=None
     )
