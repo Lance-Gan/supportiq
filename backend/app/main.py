@@ -25,6 +25,7 @@ from app.core.logging import (
 from app.middleware.request_logging import (
     request_logging_middleware,
 )
+from fastapi.middleware.cors import CORSMiddleware
 
 configure_logging(debug=settings.app_debug)
 
@@ -32,8 +33,29 @@ configure_logging(debug=settings.app_debug)
 app = FastAPI(
     title=settings.app_name,
     description=("AI Support Ticket Intelligence Platform API"),
-    version="0.5.0",
+    version="0.6.0",
     debug=settings.app_debug,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=[
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE",
+        "OPTIONS",
+    ],
+    allow_headers=[
+        "Accept",
+        "Content-Type",
+        "X-Request-ID",
+    ],
+    expose_headers=[
+        "X-Request-ID",
+    ],
 )
 
 

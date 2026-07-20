@@ -46,3 +46,10 @@ coverage.xml
 
 # Test output
 test-results/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.env.local
+frontend/.env.*.local
