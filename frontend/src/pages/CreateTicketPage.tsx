@@ -20,6 +20,8 @@ import { Button } from "../components/ui/Button"
 
 import { Card } from "../components/ui/Card"
 
+import { toast } from "sonner"
+
 const ticketSchema = z.object({
   title: z
     .string()
@@ -55,12 +57,27 @@ export function CreateTicketPage() {
   const createMutation = useMutation({
     mutationFn: createTicket,
 
-    onSuccess: async (ticket) => {
+    onSuccess: async (
+      ticket,
+    ) => {
+      toast.success(
+        "Ticket created successfully",
+      )
+
       await queryClient.invalidateQueries({
-        queryKey: ticketKeys.lists(),
+        queryKey:
+          ticketKeys.lists(),
       })
 
-      navigate(`/tickets/${ticket.id}`)
+      navigate(
+        `/tickets/${ticket.id}`,
+      )
+    },
+
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(error),
+      )
     },
   })
 
@@ -69,13 +86,15 @@ export function CreateTicketPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <PageHeader
         title="Create Ticket"
         description="Submit a customer issue for automatic classification and priority scoring."
+        backTo="/tickets"
+        backLabel="Back to tickets"
       />
 
-      <Card className="max-w-3xl p-6">
+      <Card className="w-full p-6 sm:p-8 lg:p-10">
         <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <div>
             <label
@@ -109,7 +128,7 @@ export function CreateTicketPage() {
 
             <textarea
               id="description"
-              rows={9}
+              rows={12}
               {...register("description")}
               placeholder="Describe what happened, what you expected, and any error messages."
               className="focus:border-brand-500 focus:ring-brand-100 mt-2 w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 transition outline-none focus:ring-2"

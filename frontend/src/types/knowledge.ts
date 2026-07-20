@@ -1,4 +1,4 @@
-export interface KnowledgeArticle {
+export interface KnowledgeArticleSummary {
   id: number
   slug: string
   title: string
@@ -8,4 +8,9 @@ export interface KnowledgeArticle {
   is_active: boolean
   created_at: string
   updated_at: string
+}
+
+export interface KnowledgeArticleDetail
+  extends KnowledgeArticleSummary {
+  content: string
 }

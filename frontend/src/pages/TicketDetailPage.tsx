@@ -4,11 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { Clipboard, RefreshCw } from "lucide-react"
 
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
 
 import { getErrorMessage } from "../api/client"
 
 import { ticketKeys } from "../api/queryKeys"
+
+import { toast } from "sonner"
 
 import {
   getSavedAnalysis,
@@ -60,28 +62,43 @@ export function TicketDetailPage() {
     mutationFn: updateTicketStatus,
 
     onSuccess: async (updatedTicket) => {
-      queryClient.setQueryData(
+        toast.success("Ticket status updated")
+
+        queryClient.setQueryData(
         ticketKeys.detail(updatedTicket.id),
         updatedTicket,
-      )
+        )
 
-      await queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
         queryKey: ticketKeys.lists(),
-      })
+        })
     },
-  })
+
+    onError: (error) => {
+        toast.error(getErrorMessage(error))
+    },
+    })
 
   const analysisMutation = useMutation({
     mutationFn: () => runFullAnalysis(ticketId),
 
     onSuccess: async (analysis) => {
-      queryClient.setQueryData(ticketKeys.analysis(ticketId), analysis)
+        toast.success("Full analysis completed")
 
-      await queryClient.invalidateQueries({
+        queryClient.setQueryData(
+        ticketKeys.analysis(ticketId),
+        analysis,
+        )
+
+        await queryClient.invalidateQueries({
         queryKey: ticketKeys.detail(ticketId),
-      })
+        })
     },
-  })
+
+    onError: (error) => {
+        toast.error(getErrorMessage(error))
+    },
+    })
 
   if (!validTicketId) {
     return <ErrorState message="The ticket ID is invalid." />
@@ -121,6 +138,8 @@ export function TicketDetailPage() {
       <PageHeader
         title={`Ticket #${ticket.id}`}
         description={ticket.title}
+        backTo="/tickets"
+        backLabel="Back to tickets"
         actions={
           <Button
             disabled={analysisMutation.isPending}
@@ -228,13 +247,6 @@ export function TicketDetailPage() {
               {getErrorMessage(statusMutation.error)}
             </p>
           )}
-
-          <Link
-            to="/tickets"
-            className="text-brand-700 hover:text-brand-800 mt-6 inline-block text-sm font-semibold"
-          >
-            ← Back to tickets
-          </Link>
         </Card>
       </div>
 

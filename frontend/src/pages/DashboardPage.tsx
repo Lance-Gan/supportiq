@@ -14,7 +14,7 @@ import { Card } from "../components/ui/Card"
 
 import { ErrorState } from "../components/ui/ErrorState"
 
-import { LoadingState } from "../components/ui/LoadingState"
+import { PageSkeleton } from "../components/ui/Skeleton"
 
 import { getErrorMessage } from "../api/client"
 
@@ -68,8 +68,8 @@ export function DashboardPage() {
   }, [ticketsQuery.data])
 
   if (ticketsQuery.isPending) {
-    return <LoadingState message="Loading dashboard..." />
-  }
+    return <PageSkeleton />
+}
 
   if (ticketsQuery.isError) {
     return (

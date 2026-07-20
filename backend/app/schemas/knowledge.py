@@ -1,12 +1,11 @@
 from datetime import datetime
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-)
+from pydantic import BaseModel, ConfigDict
 
 
-class KnowledgeArticleListItem(BaseModel):
+class KnowledgeArticleSummaryResponse(
+    BaseModel
+):
     model_config = ConfigDict(
         from_attributes=True,
     )
@@ -22,12 +21,14 @@ class KnowledgeArticleListItem(BaseModel):
     updated_at: datetime
 
 
-class KnowledgeArticleResponse(KnowledgeArticleListItem):
+class KnowledgeArticleDetailResponse(
+    KnowledgeArticleSummaryResponse
+):
     content: str
 
 
 class KnowledgeArticleListResponse(BaseModel):
-    items: list[KnowledgeArticleListItem]
+    items: list[KnowledgeArticleSummaryResponse]
 
     total: int
     page: int

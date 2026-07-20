@@ -8,8 +8,18 @@ import { createRoot } from "react-dom/client"
 
 import { BrowserRouter } from "react-router"
 
+import { Toaster } from "sonner"
+
 import App from "./App"
 import "./index.css"
+
+import {
+  ErrorBoundary,
+} from "react-error-boundary"
+
+import {
+  ApplicationErrorFallback,
+} from "./components/errors/ApplicationErrorFallback"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,9 +43,26 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <ErrorBoundary
+        FallbackComponent={
+          ApplicationErrorFallback
+        }
+        onReset={() => {
+          window.location.assign(
+            "/dashboard",
+          )
+        }}
+      >
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ErrorBoundary>
+
+      <Toaster
+        richColors
+        closeButton
+        position="top-right"
+      />
 
       {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>

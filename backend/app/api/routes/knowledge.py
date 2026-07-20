@@ -1,4 +1,3 @@
-from math import ceil
 from typing import Annotated
 
 from fastapi import (
@@ -9,7 +8,6 @@ from fastapi import (
     status,
 )
 from sqlalchemy import (
-    func,
     or_,
     select,
 )
@@ -20,19 +18,22 @@ from app.models.knowledge_article import (
     KnowledgeArticle,
 )
 from app.schemas.knowledge import (
-    KnowledgeArticleListResponse,
-    KnowledgeArticleResponse,
+    KnowledgeArticleDetailResponse,
+    KnowledgeArticleSummaryResponse,
 )
 
+
 router = APIRouter(
-    prefix="/knowledge/articles",
+    prefix="/knowledge",
     tags=["Knowledge Base"],
 )
 
 
 @router.get(
-    "",
-    response_model=(KnowledgeArticleListResponse),
+    "/articles",
+    response_model=list[
+        KnowledgeArticleSummaryResponse
+    ],
 )
 def list_knowledge_articles(
     db: Session = Depends(get_db),
@@ -62,64 +63,78 @@ def list_knowledge_articles(
         bool,
         Query(),
     ] = True,
-) -> KnowledgeArticleListResponse:
+) -> list[KnowledgeArticle]:
     conditions = []
 
     if active_only:
-        conditions.append(KnowledgeArticle.is_active.is_(True))
+        conditions.append(
+            KnowledgeArticle.is_active.is_(
+                True
+            )
+        )
 
     if category is not None:
-        conditions.append(KnowledgeArticle.category == category)
+        conditions.append(
+            KnowledgeArticle.category
+            == category
+        )
 
     if search is not None:
         normalized_search = search.strip()
 
         if normalized_search:
-            pattern = f"%{normalized_search}%"
+            pattern = (
+                f"%{normalized_search}%"
+            )
 
             conditions.append(
                 or_(
-                    KnowledgeArticle.title.ilike(pattern),
-                    KnowledgeArticle.summary.ilike(pattern),
-                    KnowledgeArticle.content.ilike(pattern),
+                    KnowledgeArticle.title.ilike(
+                        pattern
+                    ),
+                    KnowledgeArticle.summary.ilike(
+                        pattern
+                    ),
+                    KnowledgeArticle.content.ilike(
+                        pattern
+                    ),
                 )
             )
 
-    count_statement = select(func.count(KnowledgeArticle.id))
-
-    article_statement = select(KnowledgeArticle)
+    statement = select(
+        KnowledgeArticle
+    )
 
     if conditions:
-        count_statement = count_statement.where(*conditions)
+        statement = statement.where(
+            *conditions
+        )
 
-        article_statement = article_statement.where(*conditions)
+    offset = (
+        page - 1
+    ) * page_size
 
-    offset = (page - 1) * page_size
-
-    article_statement = (
-        article_statement.order_by(KnowledgeArticle.title.asc())
+    statement = (
+        statement
+        .order_by(
+            KnowledgeArticle.title.asc()
+        )
         .offset(offset)
         .limit(page_size)
     )
 
-    total = db.scalar(count_statement) or 0
+    articles = db.scalars(
+        statement
+    ).all()
 
-    articles = list(db.scalars(article_statement).all())
-
-    pages = ceil(total / page_size) if total > 0 else 0
-
-    return KnowledgeArticleListResponse(
-        items=articles,
-        total=total,
-        page=page,
-        page_size=page_size,
-        pages=pages,
-    )
+    return list(articles)
 
 
 @router.get(
-    "/{article_id}",
-    response_model=(KnowledgeArticleResponse),
+    "/articles/{article_id}",
+    response_model=(
+        KnowledgeArticleDetailResponse
+    ),
 )
 def get_knowledge_article(
     article_id: int,
@@ -132,8 +147,13 @@ def get_knowledge_article(
 
     if article is None:
         raise HTTPException(
-            status_code=(status.HTTP_404_NOT_FOUND),
-            detail=("Knowledge article not found"),
+            status_code=(
+                status.HTTP_404_NOT_FOUND
+            ),
+            detail=(
+                "Knowledge article "
+                "not found"
+            ),
         )
 
     return article
