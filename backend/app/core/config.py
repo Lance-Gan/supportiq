@@ -14,10 +14,7 @@ class Settings(BaseSettings):
     app_debug: bool = False
     app_root_path: str = ""
 
-    frontend_origins: str = (
-    "http://127.0.0.1:5173,"
-    "http://localhost:5173"
-)
+    frontend_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
 
     mysql_host: str = "127.0.0.1"
     mysql_port: int = 3306
@@ -56,7 +53,7 @@ class Settings(BaseSettings):
             f"{self.active_mysql_database}"
             "?charset=utf8mb4"
         )
-    
+
     @property
     def cors_origins(self) -> list[str]:
         return [

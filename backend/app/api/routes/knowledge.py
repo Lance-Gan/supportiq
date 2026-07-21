@@ -22,7 +22,6 @@ from app.schemas.knowledge import (
     KnowledgeArticleSummaryResponse,
 )
 
-
 router = APIRouter(
     prefix="/knowledge",
     tags=["Knowledge Base"],
@@ -31,9 +30,7 @@ router = APIRouter(
 
 @router.get(
     "/articles",
-    response_model=list[
-        KnowledgeArticleSummaryResponse
-    ],
+    response_model=list[KnowledgeArticleSummaryResponse],
 )
 def list_knowledge_articles(
     db: Session = Depends(get_db),
@@ -67,74 +64,44 @@ def list_knowledge_articles(
     conditions = []
 
     if active_only:
-        conditions.append(
-            KnowledgeArticle.is_active.is_(
-                True
-            )
-        )
+        conditions.append(KnowledgeArticle.is_active.is_(True))
 
     if category is not None:
-        conditions.append(
-            KnowledgeArticle.category
-            == category
-        )
+        conditions.append(KnowledgeArticle.category == category)
 
     if search is not None:
         normalized_search = search.strip()
 
         if normalized_search:
-            pattern = (
-                f"%{normalized_search}%"
-            )
+            pattern = f"%{normalized_search}%"
 
             conditions.append(
                 or_(
-                    KnowledgeArticle.title.ilike(
-                        pattern
-                    ),
-                    KnowledgeArticle.summary.ilike(
-                        pattern
-                    ),
-                    KnowledgeArticle.content.ilike(
-                        pattern
-                    ),
+                    KnowledgeArticle.title.ilike(pattern),
+                    KnowledgeArticle.summary.ilike(pattern),
+                    KnowledgeArticle.content.ilike(pattern),
                 )
             )
 
-    statement = select(
-        KnowledgeArticle
-    )
+    statement = select(KnowledgeArticle)
 
     if conditions:
-        statement = statement.where(
-            *conditions
-        )
+        statement = statement.where(*conditions)
 
-    offset = (
-        page - 1
-    ) * page_size
+    offset = (page - 1) * page_size
 
     statement = (
-        statement
-        .order_by(
-            KnowledgeArticle.title.asc()
-        )
-        .offset(offset)
-        .limit(page_size)
+        statement.order_by(KnowledgeArticle.title.asc()).offset(offset).limit(page_size)
     )
 
-    articles = db.scalars(
-        statement
-    ).all()
+    articles = db.scalars(statement).all()
 
     return list(articles)
 
 
 @router.get(
     "/articles/{article_id}",
-    response_model=(
-        KnowledgeArticleDetailResponse
-    ),
+    response_model=(KnowledgeArticleDetailResponse),
 )
 def get_knowledge_article(
     article_id: int,
@@ -147,13 +114,8 @@ def get_knowledge_article(
 
     if article is None:
         raise HTTPException(
-            status_code=(
-                status.HTTP_404_NOT_FOUND
-            ),
-            detail=(
-                "Knowledge article "
-                "not found"
-            ),
+            status_code=(status.HTTP_404_NOT_FOUND),
+            detail=("Knowledge article not found"),
         )
 
     return article

@@ -3,9 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
-class KnowledgeArticleSummaryResponse(
-    BaseModel
-):
+class KnowledgeArticleSummaryResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True,
     )
@@ -21,9 +19,7 @@ class KnowledgeArticleSummaryResponse(
     updated_at: datetime
 
 
-class KnowledgeArticleDetailResponse(
-    KnowledgeArticleSummaryResponse
-):
+class KnowledgeArticleDetailResponse(KnowledgeArticleSummaryResponse):
     content: str
 
 

@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.analysis import (
     router as analysis_router,
@@ -25,17 +26,13 @@ from app.core.logging import (
 from app.middleware.request_logging import (
     request_logging_middleware,
 )
-from fastapi.middleware.cors import CORSMiddleware
 
 configure_logging(debug=settings.app_debug)
 
 
 app = FastAPI(
     title=settings.app_name,
-    description=(
-        "AI Support Ticket "
-        "Intelligence Platform API"
-    ),
+    description=("AI Support Ticket Intelligence Platform API"),
     version="0.8.0",
     debug=settings.app_debug,
     root_path=settings.app_root_path,
@@ -81,11 +78,7 @@ app.include_router(analysis_router)
 
 @app.get("/")
 def root() -> dict[str, str]:
-    docs_path = (
-        f"{settings.app_root_path}/docs"
-        if settings.app_root_path
-        else "/docs"
-    )
+    docs_path = f"{settings.app_root_path}/docs" if settings.app_root_path else "/docs"
 
     return {
         "message": "Welcome to SupportIQ",
