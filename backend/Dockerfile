@@ -17,12 +17,32 @@ RUN python -m pip install --upgrade pip \
     && python -m pip install \
         -r requirements.txt
 
+ARG EMBEDDING_MODEL_NAME=BAAI/bge-small-en-v1.5
+
+RUN --mount=type=cache,target=/root/.cache/huggingface \
+    python -c \
+    "from sentence_transformers import SentenceTransformer; \
+    model = SentenceTransformer('${EMBEDDING_MODEL_NAME}'); \
+    model.save('/opt/embedding-model')"
+
 
 FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PATH="/opt/venv/bin:${PATH}"
+
+ENV EMBEDDING_MODEL_PATH="/opt/embedding-model"
+ENV EMBEDDING_DEVICE="cpu"
+
+RUN apt-get update \
+    && apt-get install \
+        --yes \
+        --no-install-recommends \
+        libgomp1 \
+    && rm -rf \
+        /var/lib/apt/lists/*
+
 
 RUN groupadd \
         --gid 10001 \
@@ -39,6 +59,11 @@ WORKDIR /app
 COPY --from=builder \
     /opt/venv \
     /opt/venv
+
+COPY --from=builder \
+    --chown=supportiq:supportiq \
+    /opt/embedding-model \
+    /opt/embedding-model
 
 COPY --chown=supportiq:supportiq \
     backend/app \

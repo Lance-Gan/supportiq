@@ -52,6 +52,9 @@ def build_response_from_result(
             category=candidate.category,
             summary=candidate.summary,
             similarity_score=(candidate.similarity_score),
+            keyword_score=(candidate.keyword_score),
+            semantic_score=(candidate.semantic_score),
+            hybrid_score=(candidate.hybrid_score),
             rank_position=(candidate.rank_position),
         )
         for candidate in result.related_articles
@@ -181,6 +184,9 @@ def get_saved_analysis(
                 retrieval.similarity_score,
                 4,
             ),
+            keyword_score=(retrieval.keyword_score),
+            semantic_score=(retrieval.semantic_score),
+            hybrid_score=(retrieval.hybrid_score),
             rank_position=(retrieval.rank_position),
         )
         for retrieval, article in retrieval_rows

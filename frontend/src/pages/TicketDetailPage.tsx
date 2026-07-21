@@ -14,10 +14,13 @@ import { toast } from "sonner"
 
 import {
   getSavedAnalysis,
+  getSimilarTickets,
   getTicket,
   runFullAnalysis,
   updateTicketStatus,
 } from "../api/tickets"
+
+import { RetrievalScores } from "../components/analysis/RetrievalScores"
 
 import { PageHeader } from "../components/layout/PageHeader"
 
@@ -34,6 +37,8 @@ import { LoadingState } from "../components/ui/LoadingState"
 import type { TicketStatus } from "../types/ticket"
 
 import { formatDateTime, formatPercent } from "../utils/format"
+
+import { SimilarTicketsCard } from "../components/analysis/SimilarTicketsCard"
 
 export function TicketDetailPage() {
   const params = useParams()
@@ -56,6 +61,14 @@ export function TicketDetailPage() {
     queryFn: () => getSavedAnalysis(ticketId),
     enabled: validTicketId,
     retry: false,
+  })
+
+  const similarTicketsQuery = useQuery({
+    queryKey: ticketKeys.similar(ticketId),
+
+    queryFn: () => getSimilarTickets(ticketId),
+
+    enabled: Number.isInteger(ticketId),
   })
 
   const statusMutation = useMutation({
@@ -346,6 +359,12 @@ export function TicketDetailPage() {
                       <p className="mt-2 text-sm text-slate-600">
                         {article.summary}
                       </p>
+
+                      <RetrievalScores
+                        keywordScore={article.keyword_score}
+                        semanticScore={article.semantic_score}
+                        hybridScore={article.hybrid_score}
+                      />
                     </div>
                   ))}
                 </div>
@@ -374,13 +393,25 @@ export function TicketDetailPage() {
               {analysis.suggested_reply}
             </pre>
 
-            <p className="mt-4 text-xs text-slate-500">
-              Analysis version: {analysis.analysis_version}
-              {" · "}
-              {formatDateTime(analysis.analyzed_at)}
-            </p>
+            <div className="mt-4 space-y-1">
+              <p className="text-xs text-slate-500">
+                Retrieval: {analysis.retrieval_method}
+              </p>
+
+              <p className="text-xs text-slate-500">
+                Version: {analysis.analysis_version}
+              </p>
+
+              <p className="text-xs text-slate-500">
+                Analysed: {formatDateTime(analysis.analyzed_at)}
+              </p>
+            </div>
           </Card>
         </>
+      )}
+
+      {similarTicketsQuery.data && (
+        <SimilarTicketsCard tickets={similarTicketsQuery.data.items} />
       )}
     </div>
   )

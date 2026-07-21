@@ -73,7 +73,9 @@ export function AppShell() {
             CloudNote Support
           </p>
 
-          <p className="mt-1 text-xs text-slate-500">Rules + TF-IDF MVP</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Rules + Hybrid Semantic Search
+          </p>
         </div>
       </aside>
 

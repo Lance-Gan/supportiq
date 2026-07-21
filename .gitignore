@@ -53,3 +53,9 @@ frontend/dist/
 frontend/coverage/
 frontend/.env.local
 frontend/.env.*.local
+
+# AI model and vector data
+.cache/
+models/
+chroma_data/
+chroma_db/

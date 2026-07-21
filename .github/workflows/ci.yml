@@ -90,22 +90,30 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
+
           python -m pip install \
             -r requirements-dev.txt
 
       - name: Compile Python files
         run: |
-          python -m compileall app scripts
+          python -m compileall \
+            app \
+            scripts
 
       - name: Run Ruff lint
         run: |
-          ruff check app tests scripts
+          ruff check \
+            app \
+            tests \
+            scripts
 
       - name: Check Ruff formatting
         run: |
           ruff format \
             --check \
-            app tests scripts
+            app \
+            tests \
+            scripts
 
       - name: Run backend tests
         run: |
@@ -143,22 +151,28 @@ jobs:
             frontend/package-lock.json
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: |
+          npm ci
 
       - name: Check Prettier formatting
-        run: npm run format:check
+        run: |
+          npm run format:check
 
       - name: Run ESLint
-        run: npm run lint
+        run: |
+          npm run lint
 
       - name: Run TypeScript check
-        run: npm run typecheck
+        run: |
+          npm run typecheck
 
       - name: Run frontend tests
-        run: npm run test:coverage
+        run: |
+          npm run test:coverage
 
       - name: Build production frontend
-        run: npm run build
+        run: |
+          npm run build
 
         env:
           VITE_API_BASE_URL: /api
@@ -183,7 +197,7 @@ jobs:
           APP_NAME=SupportIQ API
           APP_ENV=production
           APP_DEBUG=false
-          APP_ROOT_PATH=
+          APP_ROOT_PATH=/api
 
           FRONTEND_ORIGINS=http://127.0.0.1:8080,http://localhost:8080
 
@@ -196,6 +210,7 @@ jobs:
 
           BACKEND_PORT=8000
           FRONTEND_PORT=8080
+          CHROMA_PORT=8001
           EOF
 
       - name: Validate Compose configuration
@@ -205,7 +220,9 @@ jobs:
 
       - name: Build Docker images
         run: |
-          docker compose build
+          docker compose \
+            --progress=plain \
+            build
 
       - name: Start full stack
         run: |
@@ -213,7 +230,7 @@ jobs:
 
       - name: Wait for full stack
         run: |
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 120); do
             if curl \
               --fail \
               --silent \
@@ -225,17 +242,27 @@ jobs:
               --silent \
               --show-error \
               http://127.0.0.1:8080/api/health/database \
+              > /dev/null \
+              && curl \
+              --fail \
+              --silent \
+              --show-error \
+              http://127.0.0.1:8080/api/semantic/status \
               > /dev/null
             then
               echo "SupportIQ is healthy."
               exit 0
             fi
 
-            echo "Waiting for SupportIQ: ${attempt}/60"
+            echo "Waiting for SupportIQ: ${attempt}/120"
             sleep 2
           done
 
+          echo "SupportIQ did not become healthy."
+
           docker compose ps -a
+          docker compose logs --no-color
+
           exit 1
 
       - name: Test API through Nginx
@@ -244,7 +271,14 @@ jobs:
             --fail \
             --silent \
             --show-error \
-            http://127.0.0.1:8080/api/tickets \
+            "http://127.0.0.1:8080/api/tickets?page=1&page_size=1" \
+            > /dev/null
+
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            http://127.0.0.1:8080/api/semantic/status \
             > /dev/null
 
           curl \

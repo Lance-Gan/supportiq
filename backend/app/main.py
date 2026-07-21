@@ -13,6 +13,9 @@ from app.api.routes.knowledge import (
 from app.api.routes.retrieval import (
     router as retrieval_router,
 )
+from app.api.routes.semantic import (
+    router as semantic_router,
+)
 from app.api.routes.tickets import (
     router as tickets_router,
 )
@@ -33,7 +36,7 @@ configure_logging(debug=settings.app_debug)
 app = FastAPI(
     title=settings.app_name,
     description=("AI Support Ticket Intelligence Platform API"),
-    version="0.8.0",
+    version="0.9.0",
     debug=settings.app_debug,
     root_path=settings.app_root_path,
 )
@@ -75,6 +78,8 @@ app.include_router(retrieval_router)
 
 app.include_router(analysis_router)
 
+app.include_router(semantic_router)
+
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -83,5 +88,5 @@ def root() -> dict[str, str]:
     return {
         "message": "Welcome to SupportIQ",
         "docs": docs_path,
-        "version": "0.8.0",
+        "version": "0.9.0",
     }

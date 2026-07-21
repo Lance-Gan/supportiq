@@ -1,0 +1,34 @@
+[
+  {
+    "query": "Money was taken from my card two times",
+    "expected_slug": "duplicate-charge-policy"
+  },
+  {
+    "query": "I cannot get the password recovery message",
+    "expected_slug": "password-reset-email"
+  },
+  {
+    "query": "Please stop renewing my paid plan",
+    "expected_slug": "cancel-subscription"
+  },
+  {
+    "query": "The mobile application closes whenever I upload a PDF",
+    "expected_slug": "app-crash-troubleshooting"
+  },
+  {
+    "query": "Someone I do not recognise accessed my profile",
+    "expected_slug": "account-security"
+  },
+  {
+    "query": "How can I download all of my notes",
+    "expected_slug": "data-export"
+  },
+  {
+    "query": "The verification message never arrived",
+    "expected_slug": "email-delivery-issues"
+  },
+  {
+    "query": "When will my returned payment reach my card",
+    "expected_slug": "refund-policy"
+  }
+]

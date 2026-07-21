@@ -24,12 +24,12 @@ from app.services.missing_information import (
 from app.services.response_generator import (
     generate_suggested_reply,
 )
-from app.services.retriever import (
-    RetrievalCandidate,
-    retrieve_articles_tfidf,
+from app.services.semantic.hybrid import (
+    HybridArticleCandidate,
+    retrieve_articles_hybrid,
 )
 
-ANALYSIS_VERSION = "rules-tfidf-v1"
+ANALYSIS_VERSION = "rules-hybrid-bge-v2"
 
 
 class KnowledgeBaseEmptyError(RuntimeError):
@@ -40,7 +40,7 @@ class KnowledgeBaseEmptyError(RuntimeError):
 class FullAnalysisResult:
     ticket: Ticket
     analysis_record: TicketAnalysis
-    related_articles: list[RetrievalCandidate]
+    related_articles: list[HybridArticleCandidate]
 
 
 def run_full_analysis(
@@ -73,17 +73,27 @@ def run_full_analysis(
 
         query_text = f"{ticket.title}\n{ticket.description}"
 
-        retrieval_candidates = retrieve_articles_tfidf(
+        hybrid_result = retrieve_articles_hybrid(
             query=query_text,
             articles=knowledge_articles,
             top_k=top_k,
-            min_score=min_score,
+            min_keyword_score=(min_score),
         )
+
+        retrieval_candidates = hybrid_result.candidates
+
+        retrieval_method = hybrid_result.method
 
         db.execute(
             delete(RetrievedArticle).where(
                 RetrievedArticle.ticket_id == ticket.id,
-                RetrievedArticle.retrieval_method == "tfidf",
+                RetrievedArticle.retrieval_method.in_(
+                    [
+                        "tfidf",
+                        "hybrid",
+                        "tfidf_fallback",
+                    ]
+                ),
             )
         )
 
@@ -91,8 +101,11 @@ def run_full_analysis(
             retrieval_record = RetrievedArticle(
                 ticket_id=ticket.id,
                 article_id=(candidate.article_id),
-                retrieval_method="tfidf",
+                retrieval_method=(retrieval_method),
                 similarity_score=(candidate.similarity_score),
+                keyword_score=(candidate.keyword_score),
+                semantic_score=(candidate.semantic_score),
+                hybrid_score=(candidate.hybrid_score),
                 rank_position=(candidate.rank_position),
                 query_text=query_text,
             )
@@ -138,7 +151,7 @@ def run_full_analysis(
                 missing_information=(missing_information.items),
                 completeness_score=(missing_information.completeness_score),
                 suggested_reply=(suggested_reply),
-                retrieval_method="tfidf",
+                retrieval_method=(retrieval_method),
                 retrieved_article_count=(len(retrieval_candidates)),
                 analysis_version=(ANALYSIS_VERSION),
                 analyzed_at=now,
@@ -161,7 +174,7 @@ def run_full_analysis(
 
             analysis_record.suggested_reply = suggested_reply
 
-            analysis_record.retrieval_method = "tfidf"
+            analysis_record.retrieval_method = retrieval_method
 
             analysis_record.retrieved_article_count = len(retrieval_candidates)
 

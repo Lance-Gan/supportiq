@@ -75,6 +75,27 @@ class RetrievedArticle(Base):
         nullable=False,
     )
 
+    keyword_score: Mapped[
+        float | None
+    ] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    semantic_score: Mapped[
+        float | None
+    ] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    hybrid_score: Mapped[
+        float | None
+    ] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
     rank_position: Mapped[int] = mapped_column(
         Integer,
         nullable=False,

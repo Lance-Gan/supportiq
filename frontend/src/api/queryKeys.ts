@@ -13,6 +13,9 @@ export const ticketKeys = {
 
   analysis: (ticketId: number) =>
     [...ticketKeys.all, "analysis", ticketId] as const,
+
+  similar: (ticketId: number) =>
+    [...ticketKeys.all, "similar", ticketId] as const,
 }
 
 export const knowledgeKeys = {

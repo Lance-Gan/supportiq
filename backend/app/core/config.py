@@ -25,6 +25,26 @@ class Settings(BaseSettings):
     mysql_user: str
     mysql_password: str
 
+    embedding_model_name: str = "BAAI/bge-small-en-v1.5"
+
+    embedding_model_path: str = ""
+    embedding_device: str = "cpu"
+    embedding_batch_size: int = 32
+
+    chroma_host: str = "127.0.0.1"
+    chroma_port: int = 8001
+    chroma_ssl: bool = False
+
+    chroma_knowledge_collection: str = "supportiq_knowledge_v1"
+
+    chroma_ticket_collection: str = "supportiq_tickets_v1"
+
+    semantic_candidate_count: int = 10
+
+    hybrid_keyword_weight: float = 0.35
+    hybrid_semantic_weight: float = 0.65
+    hybrid_rrf_k: int = 60
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
@@ -61,6 +81,13 @@ class Settings(BaseSettings):
             for origin in self.frontend_origins.split(",")
             if origin.strip()
         ]
+
+    @property
+    def embedding_model_source(self) -> str:
+        if self.embedding_model_path.strip():
+            return self.embedding_model_path
+
+        return self.embedding_model_name
 
 
 @lru_cache

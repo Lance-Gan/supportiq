@@ -5,7 +5,12 @@ import {
   passwordArticleSummary,
 } from "../fixtures/knowledge"
 
-import { billingTicket, ticketListResponse } from "../fixtures/tickets"
+import {
+  billingTicket,
+  fullAnalysisResponse,
+  similarTicketResponse,
+  ticketListResponse,
+} from "../fixtures/tickets"
 
 const apiBaseUrl = "http://127.0.0.1:8000"
 
@@ -35,6 +40,18 @@ export const handlers = [
         status: 201,
       },
     )
+  }),
+
+  http.get(`${apiBaseUrl}/tickets/:ticketId/analysis`, () => {
+    return HttpResponse.json(fullAnalysisResponse)
+  }),
+
+  http.post(`${apiBaseUrl}/tickets/:ticketId/full-analysis`, () => {
+    return HttpResponse.json(fullAnalysisResponse)
+  }),
+
+  http.get(`${apiBaseUrl}/tickets/:ticketId/similar`, () => {
+    return HttpResponse.json(similarTicketResponse)
   }),
 
   http.get(`${apiBaseUrl}/knowledge/articles`, () => {

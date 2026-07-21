@@ -3,7 +3,13 @@ export interface RelatedArticle {
   title: string
   category: string
   summary: string
+
   similarity_score: number
+
+  keyword_score: number | null
+  semantic_score: number | null
+  hybrid_score: number | null
+
   rank_position: number
 }
 
@@ -29,4 +35,19 @@ export interface FullAnalysis {
 
   analysis_version: string
   analyzed_at: string
+}
+
+export interface SimilarTicket {
+  ticket_id: number
+  title: string
+  status: string
+  category: string
+  priority: string
+  similarity_score: number
+  rank_position: number
+}
+
+export interface SimilarTicketList {
+  ticket_id: number
+  items: SimilarTicket[]
 }

@@ -1,6 +1,7 @@
 from fastapi.testclient import (
     TestClient,
 )
+from pytest import MonkeyPatch, approx
 from sqlalchemy import (
     func,
     select,
@@ -12,6 +13,10 @@ from app.models.knowledge_article import (
 )
 from app.models.ticket_analysis import (
     TicketAnalysis,
+)
+from app.services.semantic.hybrid import (
+    HybridArticleCandidate,
+    HybridRetrievalResult,
 )
 
 
@@ -72,10 +77,16 @@ def create_password_ticket(
 def test_full_analysis_creates_saved_result(
     client: TestClient,
     db_session: Session,
+    monkeypatch: MonkeyPatch,
 ) -> None:
     seed_account_knowledge(db_session)
 
     ticket_id = create_password_ticket(client)
+
+    monkeypatch.setattr(
+        ("app.services.analysis_pipeline.retrieve_articles_hybrid"),
+        fake_hybrid_retrieval,
+    )
 
     response = client.post(f"/tickets/{ticket_id}/full-analysis")
 
@@ -83,10 +94,20 @@ def test_full_analysis_creates_saved_result(
 
     body = response.json()
 
+    assert body["retrieval_method"] == "hybrid"
+
+    assert len(body["related_articles"]) == 1
+
+    related_article = body["related_articles"][0]
+
+    assert related_article["keyword_score"] == approx(0.50)
+    assert related_article["semantic_score"] == approx(0.90)
+    assert related_article["hybrid_score"] == approx(0.95)
+
     assert body["ticket_id"] == ticket_id
     assert body["category"] == "Account"
 
-    assert body["retrieval_method"] == "tfidf"
+    assert body["retrieval_method"] == "hybrid"
 
     assert body["retrieved_article_count"] >= 1
 
@@ -153,3 +174,30 @@ def test_empty_knowledge_base_returns_conflict(
             "request_id": ("pytest-empty-knowledge"),
         }
     }
+
+
+def fake_hybrid_retrieval(
+    *,
+    query,
+    articles,
+    top_k,
+    min_keyword_score,
+):
+    article = articles[0]
+
+    return HybridRetrievalResult(
+        method="hybrid",
+        candidates=[
+            HybridArticleCandidate(
+                article_id=article.id,
+                title=article.title,
+                category=article.category,
+                summary=article.summary,
+                similarity_score=0.95,
+                keyword_score=0.50,
+                semantic_score=0.90,
+                hybrid_score=0.95,
+                rank_position=1,
+            )
+        ],
+    )

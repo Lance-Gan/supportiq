@@ -41,6 +41,10 @@ class RetrievalResultResponse(BaseModel):
     similarity_score: float
     rank_position: int
 
+    keyword_score: float | None = None
+    semantic_score: float | None = None
+    hybrid_score: float | None = None
+
 
 class TicketRetrievalResponse(BaseModel):
     ticket_id: int

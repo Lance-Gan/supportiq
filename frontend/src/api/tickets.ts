@@ -1,7 +1,5 @@
 import { ApiError, apiClient } from "./client"
 
-import type { FullAnalysis } from "../types/analysis"
-
 import type {
   Ticket,
   TicketCreateInput,
@@ -9,6 +7,8 @@ import type {
   TicketListResponse,
   TicketStatus,
 } from "../types/ticket"
+
+import type { FullAnalysis, SimilarTicketList } from "../types/analysis"
 
 export async function listTickets(
   params: TicketListParams = {},
@@ -70,4 +70,20 @@ export async function getSavedAnalysis(
 
     throw error
   }
+}
+
+export async function getSimilarTickets(
+  ticketId: number,
+): Promise<SimilarTicketList> {
+  const response = await apiClient.get<SimilarTicketList>(
+    `/tickets/${ticketId}/similar`,
+    {
+      params: {
+        top_k: 5,
+        resolved_only: true,
+      },
+    },
+  )
+
+  return response.data
 }

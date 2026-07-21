@@ -14,6 +14,30 @@ x-backend-common: &backend-common
     APP_DEBUG: "false"
     APP_ROOT_PATH: /api
 
+    EMBEDDING_MODEL_NAME: >-
+      BAAI/bge-small-en-v1.5
+
+    EMBEDDING_MODEL_PATH: >-
+      /opt/embedding-model
+
+    EMBEDDING_DEVICE: cpu
+    EMBEDDING_BATCH_SIZE: "32"
+
+    CHROMA_HOST: chroma
+    CHROMA_PORT: "8000"
+    CHROMA_SSL: "false"
+
+    CHROMA_KNOWLEDGE_COLLECTION: >-
+      supportiq_knowledge_v1
+
+    CHROMA_TICKET_COLLECTION: >-
+      supportiq_tickets_v1
+
+    SEMANTIC_CANDIDATE_COUNT: "10"
+    HYBRID_KEYWORD_WEIGHT: "0.35"
+    HYBRID_SEMANTIC_WEIGHT: "0.65"
+    HYBRID_RRF_K: "60"
+
     FRONTEND_ORIGINS: >-
       http://127.0.0.1:5173,
       http://localhost:5173,
@@ -68,6 +92,24 @@ services:
       - supportiq_network
 
 
+  chroma:
+    image: chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8001}:8000"
+
+    volumes:
+      - chroma_data:/data
+
+    networks:
+      - supportiq_network
+
+    security_opt:
+      - no-new-privileges:true
+
+
   migrate:
     <<: *backend-common
 
@@ -85,6 +127,29 @@ services:
         condition: service_healthy
 
 
+  semantic-index:
+    <<: *backend-common
+
+    command:
+      [
+        "python",
+        "-m",
+        "scripts.rebuild_semantic_index"
+      ]
+
+    restart: "no"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+      migrate:
+        condition: service_completed_successfully
+
+      chroma:
+        condition: service_started
+
+
   backend:
     <<: *backend-common
 
@@ -100,6 +165,9 @@ services:
         condition: service_healthy
 
       migrate:
+        condition: service_completed_successfully
+
+      semantic-index:
         condition: service_completed_successfully
 
 
@@ -133,6 +201,7 @@ services:
 
 volumes:
   mysql_data:
+  chroma_data:
 
 
 networks:
