@@ -1,10 +1,6 @@
-import type {
-  HTMLAttributes,
-} from "react"
+import type { HTMLAttributes } from "react"
 
-import {
-  cn,
-} from "../../utils/cn"
+import { cn } from "../../utils/cn"
 
 export function Skeleton({
   className,
@@ -12,10 +8,7 @@ export function Skeleton({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "animate-pulse rounded-lg bg-slate-200",
-        className,
-      )}
+      className={cn("animate-pulse rounded-lg bg-slate-200", className)}
       {...props}
     />
   )
@@ -50,10 +43,7 @@ export function PageSkeleton() {
           {Array.from({
             length: 5,
           }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-10 w-full"
-            />
+            <Skeleton key={index} className="h-10 w-full" />
           ))}
         </div>
       </div>

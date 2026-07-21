@@ -10,7 +10,6 @@ export interface KnowledgeArticleSummary {
   updated_at: string
 }
 
-export interface KnowledgeArticleDetail
-  extends KnowledgeArticleSummary {
+export interface KnowledgeArticleDetail extends KnowledgeArticleSummary {
   content: string
 }

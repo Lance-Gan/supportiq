@@ -1,19 +1,10 @@
 import "@testing-library/jest-dom/vitest"
 
-import {
-  cleanup,
-} from "@testing-library/react"
+import { cleanup } from "@testing-library/react"
 
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  vi,
-} from "vitest"
+import { afterAll, afterEach, beforeAll, vi } from "vitest"
 
-import {
-  server,
-} from "./mocks/server"
+import { server } from "./mocks/server"
 
 beforeAll(() => {
   server.listen({
@@ -31,45 +22,32 @@ afterAll(() => {
   server.close()
 })
 
-Object.defineProperty(
-  window,
-  "matchMedia",
-  {
-    writable: true,
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
 
-    value: vi.fn().mockImplementation(
-      (query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
+  value: vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
 
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
 
-        addEventListener:
-          vi.fn(),
+    addEventListener: vi.fn(),
 
-        removeEventListener:
-          vi.fn(),
+    removeEventListener: vi.fn(),
 
-        dispatchEvent:
-          vi.fn(),
-      }),
-    ),
+    dispatchEvent: vi.fn(),
+  })),
+})
+
+Object.defineProperty(navigator, "clipboard", {
+  configurable: true,
+
+  value: {
+    writeText: vi.fn(),
   },
-)
-
-Object.defineProperty(
-  navigator,
-  "clipboard",
-  {
-    configurable: true,
-
-    value: {
-      writeText: vi.fn(),
-    },
-  },
-)
+})
 
 class ResizeObserverMock {
   observe() {}
@@ -79,5 +57,4 @@ class ResizeObserverMock {
   disconnect() {}
 }
 
-globalThis.ResizeObserver =
-  ResizeObserverMock
+globalThis.ResizeObserver = ResizeObserverMock

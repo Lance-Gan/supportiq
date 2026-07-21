@@ -1,0 +1,37 @@
+# Git
+.git
+.github
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Python local files
+backend/.venv
+backend/__pycache__
+backend/.pytest_cache
+backend/.ruff_cache
+backend/htmlcov
+backend/.coverage
+backend/coverage.xml
+**/__pycache__
+**/*.pyc
+
+# Backend development-only files
+backend/tests
+
+# Frontend is built separately
+frontend
+
+# Local reports
+coverage
+test-results
+
+# Documentation not needed in backend image
+docs
+screenshots
+bruno

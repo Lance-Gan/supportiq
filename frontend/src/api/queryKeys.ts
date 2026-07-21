@@ -18,21 +18,10 @@ export const ticketKeys = {
 export const knowledgeKeys = {
   all: ["knowledge"] as const,
 
-  list: () =>
-    [
-      ...knowledgeKeys.all,
-      "list",
-    ] as const,
+  list: () => [...knowledgeKeys.all, "list"] as const,
 
-  details: () =>
-    [
-      ...knowledgeKeys.all,
-      "detail",
-    ] as const,
+  details: () => [...knowledgeKeys.all, "detail"] as const,
 
   detail: (articleId: number) =>
-    [
-      ...knowledgeKeys.details(),
-      articleId,
-    ] as const,
+    [...knowledgeKeys.details(), articleId] as const,
 }

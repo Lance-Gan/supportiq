@@ -1,18 +1,54 @@
+name: supportiq
+
+
+x-backend-common: &backend-common
+  image: supportiq-backend:local
+
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+
+  environment:
+    APP_NAME: "${APP_NAME:-SupportIQ API}"
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_ROOT_PATH: /api
+
+    FRONTEND_ORIGINS: >-
+      http://127.0.0.1:5173,
+      http://localhost:5173,
+      http://127.0.0.1:8080,
+      http://localhost:8080
+
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    MYSQL_DATABASE: "${MYSQL_DATABASE}"
+    MYSQL_TEST_DATABASE: "${MYSQL_TEST_DATABASE:-supportiq_test}"
+    MYSQL_USER: "${MYSQL_USER}"
+    MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
+
+  networks:
+    - supportiq_network
+
+  security_opt:
+    - no-new-privileges:true
+
+
 services:
   mysql:
     image: mysql:8.4
-    container_name: supportiq-mysql
+
     restart: unless-stopped
 
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE}"
+      MYSQL_USER: "${MYSQL_USER}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
       TZ: Australia/Melbourne
 
     ports:
-      - "${MYSQL_PORT}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
 
     volumes:
       - mysql_data:/var/lib/mysql
@@ -21,12 +57,84 @@ services:
       test:
         [
           "CMD-SHELL",
-          "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD} || exit 1"
+          "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"
         ]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
 
+    networks:
+      - supportiq_network
+
+
+  migrate:
+    <<: *backend-common
+
+    command:
+      [
+        "alembic",
+        "upgrade",
+        "head"
+      ]
+
+    restart: "no"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+
+  backend:
+    <<: *backend-common
+
+    restart: unless-stopped
+
+    init: true
+
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+      migrate:
+        condition: service_completed_successfully
+
+
+  frontend:
+    image: supportiq-frontend:local
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+      args:
+        VITE_API_BASE_URL: /api
+
+    restart: unless-stopped
+
+    init: true
+
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - supportiq_network
+
+    security_opt:
+      - no-new-privileges:true
+
+
 volumes:
   mysql_data:
+
+
+networks:
+  supportiq_network:
+    driver: bridge

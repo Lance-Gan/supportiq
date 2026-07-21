@@ -7,24 +7,19 @@ export const passwordArticleSummary: KnowledgeArticleSummary = {
   id: 1,
   slug: "password-reset",
 
-  title:
-    "Password Reset and Missing Email",
+  title: "Password Reset and Missing Email",
 
-  summary:
-    "Reset a password and troubleshoot missing reset emails.",
+  summary: "Reset a password and troubleshoot missing reset emails.",
 
   category: "Account",
 
-  source_file:
-    "password_reset.md",
+  source_file: "password_reset.md",
 
   is_active: true,
 
-  created_at:
-    "2026-07-21T02:00:00",
+  created_at: "2026-07-21T02:00:00",
 
-  updated_at:
-    "2026-07-21T02:00:00",
+  updated_at: "2026-07-21T02:00:00",
 }
 
 export const passwordArticleDetail: KnowledgeArticleDetail = {

@@ -13,13 +13,9 @@ import { Toaster } from "sonner"
 import App from "./App"
 import "./index.css"
 
-import {
-  ErrorBoundary,
-} from "react-error-boundary"
+import { ErrorBoundary } from "react-error-boundary"
 
-import {
-  ApplicationErrorFallback,
-} from "./components/errors/ApplicationErrorFallback"
+import { ApplicationErrorFallback } from "./components/errors/ApplicationErrorFallback"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,13 +40,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary
-        FallbackComponent={
-          ApplicationErrorFallback
-        }
+        FallbackComponent={ApplicationErrorFallback}
         onReset={() => {
-          window.location.assign(
-            "/dashboard",
-          )
+          window.location.assign("/dashboard")
         }}
       >
         <BrowserRouter>
@@ -58,11 +50,7 @@ createRoot(rootElement).render(
         </BrowserRouter>
       </ErrorBoundary>
 
-      <Toaster
-        richColors
-        closeButton
-        position="top-right"
-      />
+      <Toaster richColors closeButton position="top-right" />
 
       {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>

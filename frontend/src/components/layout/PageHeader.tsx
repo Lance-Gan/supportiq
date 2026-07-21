@@ -24,12 +24,9 @@ export function PageHeader({
       {backTo && (
         <Link
           to={backTo}
-          className="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-slate-600 transition hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          className="hover:text-brand-700 focus-visible:ring-brand-500 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-slate-600 transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          <ArrowLeft
-            className="h-4 w-4"
-            aria-hidden="true"
-          />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
 
           {backLabel}
         </Link>
@@ -42,17 +39,11 @@ export function PageHeader({
           </h1>
 
           {description && (
-            <p className="mt-1 text-sm text-slate-500">
-              {description}
-            </p>
+            <p className="mt-1 text-sm text-slate-500">{description}</p>
           )}
         </div>
 
-        {actions && (
-          <div className="flex items-center gap-3">
-            {actions}
-          </div>
-        )}
+        {actions && <div className="flex items-center gap-3">{actions}</div>}
       </div>
     </div>
   )

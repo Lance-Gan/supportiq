@@ -1,54 +1,25 @@
-import {
-  screen,
-} from "@testing-library/react"
+import { screen } from "@testing-library/react"
 
 import userEvent from "@testing-library/user-event"
 
-import {
-  Route,
-  Routes,
-} from "react-router"
+import { Route, Routes } from "react-router"
 
-import {
-  describe,
-  expect,
-  test,
-} from "vitest"
+import { describe, expect, test } from "vitest"
 
-import {
-  renderWithProviders,
-} from "../test/render"
+import { renderWithProviders } from "../test/render"
 
-import {
-  CreateTicketPage,
-} from "./CreateTicketPage"
+import { CreateTicketPage } from "./CreateTicketPage"
 
 function renderCreateTicketPage() {
   return renderWithProviders(
     <Routes>
-      <Route
-        path="/tickets/new"
-        element={
-          <CreateTicketPage />
-        }
-      />
+      <Route path="/tickets/new" element={<CreateTicketPage />} />
 
-      <Route
-        path="/tickets"
-        element={
-          <div>
-            Ticket list page
-          </div>
-        }
-      />
+      <Route path="/tickets" element={<div>Ticket list page</div>} />
 
       <Route
         path="/tickets/:ticketId"
-        element={
-          <div>
-            Ticket detail page
-          </div>
-        }
+        element={<div>Ticket detail page</div>}
       />
     </Routes>,
     {
@@ -57,105 +28,57 @@ function renderCreateTicketPage() {
   )
 }
 
-describe(
-  "CreateTicketPage",
-  () => {
-    test(
-      "shows validation errors for invalid values",
-      async () => {
-        const user =
-          userEvent.setup()
+describe("CreateTicketPage", () => {
+  test("shows validation errors for invalid values", async () => {
+    const user = userEvent.setup()
 
-        renderCreateTicketPage()
+    renderCreateTicketPage()
 
-        await user.click(
-          screen.getByRole(
-            "button",
-            {
-              name:
-                "Create Ticket",
-            },
-          ),
-        )
-
-        expect(
-          await screen.findByText(
-            /at least 3 characters/i,
-          ),
-        ).toBeInTheDocument()
-
-        expect(
-          screen.getByText(
-            /at least 10 characters/i,
-          ),
-        ).toBeInTheDocument()
-      },
+    await user.click(
+      screen.getByRole("button", {
+        name: "Create Ticket",
+      }),
     )
 
-    test(
-      "creates a ticket and navigates to detail",
-      async () => {
-        const user =
-          userEvent.setup()
+    expect(
+      await screen.findByText(/at least 3 characters/i),
+    ).toBeInTheDocument()
 
-        renderCreateTicketPage()
+    expect(screen.getByText(/at least 10 characters/i)).toBeInTheDocument()
+  })
 
-        await user.type(
-          screen.getByLabelText(
-            "Title",
-          ),
-          "Charged twice",
-        )
+  test("creates a ticket and navigates to detail", async () => {
+    const user = userEvent.setup()
 
-        await user.type(
-          screen.getByLabelText(
-            "Description",
-          ),
-          "My credit card was charged twice this month.",
-        )
+    renderCreateTicketPage()
 
-        await user.click(
-          screen.getByRole(
-            "button",
-            {
-              name:
-                "Create Ticket",
-            },
-          ),
-        )
+    await user.type(screen.getByLabelText("Title"), "Charged twice")
 
-        expect(
-          await screen.findByText(
-            "Ticket detail page",
-          ),
-        ).toBeInTheDocument()
-      },
+    await user.type(
+      screen.getByLabelText("Description"),
+      "My credit card was charged twice this month.",
     )
 
-    test(
-      "returns to ticket list",
-      async () => {
-        const user =
-          userEvent.setup()
-
-        renderCreateTicketPage()
-
-        await user.click(
-          screen.getByRole(
-            "link",
-            {
-              name:
-                "Back to tickets",
-            },
-          ),
-        )
-
-        expect(
-          screen.getByText(
-            "Ticket list page",
-          ),
-        ).toBeInTheDocument()
-      },
+    await user.click(
+      screen.getByRole("button", {
+        name: "Create Ticket",
+      }),
     )
-  },
-)
+
+    expect(await screen.findByText("Ticket detail page")).toBeInTheDocument()
+  })
+
+  test("returns to ticket list", async () => {
+    const user = userEvent.setup()
+
+    renderCreateTicketPage()
+
+    await user.click(
+      screen.getByRole("link", {
+        name: "Back to tickets",
+      }),
+    )
+
+    expect(screen.getByText("Ticket list page")).toBeInTheDocument()
+  })
+})

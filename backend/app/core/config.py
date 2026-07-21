@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     app_name: str = "SupportIQ API"
     app_env: str = "development"
     app_debug: bool = False
+    app_root_path: str = ""
 
     frontend_origins: str = (
     "http://127.0.0.1:5173,"

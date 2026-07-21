@@ -69,7 +69,7 @@ export function DashboardPage() {
 
   if (ticketsQuery.isPending) {
     return <PageSkeleton />
-}
+  }
 
   if (ticketsQuery.isError) {
     return (

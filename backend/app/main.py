@@ -32,9 +32,13 @@ configure_logging(debug=settings.app_debug)
 
 app = FastAPI(
     title=settings.app_name,
-    description=("AI Support Ticket Intelligence Platform API"),
-    version="0.6.0",
+    description=(
+        "AI Support Ticket "
+        "Intelligence Platform API"
+    ),
+    version="0.8.0",
     debug=settings.app_debug,
+    root_path=settings.app_root_path,
 )
 
 app.add_middleware(
@@ -77,8 +81,14 @@ app.include_router(analysis_router)
 
 @app.get("/")
 def root() -> dict[str, str]:
+    docs_path = (
+        f"{settings.app_root_path}/docs"
+        if settings.app_root_path
+        else "/docs"
+    )
+
     return {
-        "message": ("Welcome to SupportIQ"),
-        "docs": "/docs",
-        "version": "0.5.0",
+        "message": "Welcome to SupportIQ",
+        "docs": docs_path,
+        "version": "0.8.0",
     }

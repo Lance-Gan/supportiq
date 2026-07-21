@@ -57,27 +57,18 @@ export function CreateTicketPage() {
   const createMutation = useMutation({
     mutationFn: createTicket,
 
-    onSuccess: async (
-      ticket,
-    ) => {
-      toast.success(
-        "Ticket created successfully",
-      )
+    onSuccess: async (ticket) => {
+      toast.success("Ticket created successfully")
 
       await queryClient.invalidateQueries({
-        queryKey:
-          ticketKeys.lists(),
+        queryKey: ticketKeys.lists(),
       })
 
-      navigate(
-        `/tickets/${ticket.id}`,
-      )
+      navigate(`/tickets/${ticket.id}`)
     },
 
     onError: (error) => {
-      toast.error(
-        getErrorMessage(error),
-      )
+      toast.error(getErrorMessage(error))
     },
   })
 

@@ -62,43 +62,40 @@ export function TicketDetailPage() {
     mutationFn: updateTicketStatus,
 
     onSuccess: async (updatedTicket) => {
-        toast.success("Ticket status updated")
+      toast.success("Ticket status updated")
 
-        queryClient.setQueryData(
+      queryClient.setQueryData(
         ticketKeys.detail(updatedTicket.id),
         updatedTicket,
-        )
+      )
 
-        await queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: ticketKeys.lists(),
-        })
+      })
     },
 
     onError: (error) => {
-        toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error))
     },
-    })
+  })
 
   const analysisMutation = useMutation({
     mutationFn: () => runFullAnalysis(ticketId),
 
     onSuccess: async (analysis) => {
-        toast.success("Full analysis completed")
+      toast.success("Full analysis completed")
 
-        queryClient.setQueryData(
-        ticketKeys.analysis(ticketId),
-        analysis,
-        )
+      queryClient.setQueryData(ticketKeys.analysis(ticketId), analysis)
 
-        await queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: ticketKeys.detail(ticketId),
-        })
+      })
     },
 
     onError: (error) => {
-        toast.error(getErrorMessage(error))
+      toast.error(getErrorMessage(error))
     },
-    })
+  })
 
   if (!validTicketId) {
     return <ErrorState message="The ticket ID is invalid." />
